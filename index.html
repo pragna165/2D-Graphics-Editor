@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCII 2D Graphics Editor</title>
+  <!-- SEO Metadata -->
+  <meta name="description" content="A premium 2D character-based graphics editor. Draw lines, rectangles, circles, and triangles on an 80x25 grid with visual drag-and-drop retro-cyberpunk tools.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons for terminal aesthetics -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Retro CRT overlay scanning line effect -->
+  <div class="crt-overlay"></div>
+
+  <div class="app-container">
+    <!-- Main Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <i class="fa-solid fa-terminal brand-icon"></i>
+        <h1>ASCII 2D GRAPHICS EDITOR</h1>
+        <span class="version-badge">v1.2.0-PRO</span>
+      </div>
+      <div class="header-status">
+        <span class="status-item"><i class="fa-solid fa-microchip"></i> OS: <span id="system-os">RetroOS v9.4</span></span>
+        <span class="status-item"><i class="fa-solid fa-clock"></i> SYSTEM TIME: <span id="system-time">--:--:--</span></span>
+        <span class="status-indicator online"></span>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="app-workspace">
+      
+      <!-- Left Sidebar: Tools & Coordinates -->
+      <section class="workspace-panel sidebar-left" aria-label="Tools and Configuration">
+        <div class="panel-header">
+          <i class="fa-solid fa-sliders"></i>
+          <h2>CONTROL PANEL</h2>
+        </div>
+        
+        <div class="panel-content">
+          <!-- Drawing Tools Selector -->
+          <div class="control-group">
+            <label class="group-title">SELECT TOOL</label>
+            <div class="tool-grid">
+              <button class="tool-btn active" id="tool-line" data-tool="line" title="Line Tool (Click and drag)">
+                <i class="fa-solid fa-slash"></i>
+                <span>Line</span>
+              </button>
+              <button class="tool-btn" id="tool-rect" data-tool="rectangle" title="Rectangle Tool (Click and drag)">
+                <i class="fa-regular fa-square"></i>
+                <span>Rectangle</span>
+              </button>
+              <button class="tool-btn" id="tool-circle" data-tool="circle" title="Circle Tool (Click and drag)">
+                <i class="fa-regular fa-circle"></i>
+                <span>Circle</span>
+              </button>
+              <button class="tool-btn" id="tool-triangle" data-tool="triangle" title="Triangle Tool (Click 3 points)">
+                <i class="fa-solid fa-play"></i>
+                <span>Triangle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Character Configuration -->
+          <div class="control-group">
+            <label class="group-title">CHARACTER SETTINGS</label>
+            <div class="input-row">
+              <div class="input-field">
+                <label for="input-draw-char">Draw Char</label>
+                <input type="text" id="input-draw-char" maxlength="1" value="*">
+              </div>
+              <div class="input-field">
+                <label for="input-bg-char">Canvas BG</label>
+                <input type="text" id="input-bg-char" maxlength="1" value="_">
+              </div>
+            </div>
+          </div>
+
+          <!-- Coordinates Inputs Form -->
+          <div class="control-group">
+            <div class="group-header">
+              <label class="group-title" id="coordinates-form-title">ADD SHAPE DETAILS</label>
+              <button class="btn-text" id="btn-toggle-coords" title="Toggle manual input visibility">
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+            </div>
+            
+            <div id="manual-coords-container" class="manual-coords-inputs">
+              <!-- Dynamically populated based on active tool -->
+              <div id="coords-fields">
+                <!-- Line fields (default) -->
+                <div class="coord-pair">
+                  <div class="input-field-coords">
+                    <label>X1 (0-79)</label>
+                    <input type="number" id="field-x0" min="0" max="79" value="10">
+                    <input type="range" id="range-x0" min="0" max="79" value="10">
+                  </div>
+                  <div class="input-field-coords">
+                    <label>Y1 (0-24)</label>
+                    <input type="number" id="field-y0" min="0" max="24" value="5">
+                    <input type="range" id="range-y0" min="0" max="24" value="5">
+                  </div>
+                </div>
+                <div class="coord-pair">
+                  <div class="input-field-coords">
+                    <label>X2 (0-79)</label>
+                    <input type="number" id="field-x1" min="0" max="79" value="30">
+                    <input type="range" id="range-x1" min="0" max="79" value="30">
+                  </div>
+                  <div class="input-field-coords">
+                    <label>Y2 (0-24)</label>
+                    <input type="number" id="field-y1" min="0" max="24" value="15">
+                    <input type="range" id="range-y1" min="0" max="24" value="15">
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-primary" id="btn-submit-shape">
+                  <i class="fa-solid fa-plus" id="submit-shape-icon"></i>
+                  <span id="submit-shape-text">Add Shape</span>
+                </button>
+                <button class="btn btn-secondary hidden" id="btn-cancel-edit">
+                  <i class="fa-solid fa-xmark"></i>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Help / Visual guide -->
+          <div class="control-group helper-box">
+            <label class="group-title"><i class="fa-solid fa-circle-info"></i> INTERACTIVE GUIDE</label>
+            <p id="tool-tip-text">Drag on the canvas to draw a Line starting at the first click and ending where you release the mouse.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center: ASCII Canvas Viewer -->
+      <section class="workspace-panel center-viewport" aria-label="ASCII Canvas">
+        <div class="panel-header">
+          <div class="canvas-header-left">
+            <i class="fa-regular fa-compass"></i>
+            <h2>GRAPHICS CANVAS</h2>
+            <span class="dim-label">(80x25 Grid)</span>
+          </div>
+          <div class="canvas-header-right">
+            <span class="hud-item"><i class="fa-solid fa-computer-mouse"></i> CURSOR: <strong id="hud-cursor">X: --, Y: --</strong></span>
+          </div>
+        </div>
+        
+        <div class="canvas-wrapper">
+          <!-- Glowing ASCII text screen grid container -->
+          <pre id="canvas-grid" class="canvas-content" tabindex="0"></pre>
+        </div>
+
+        <!-- HUD bottom bar -->
+        <div class="canvas-hud">
+          <div class="hud-left">
+            <span class="hud-tag">SYSTEM STATUS:</span>
+            <span id="system-status-msg" class="hud-pulse">Ready for drawing</span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-item"><i class="fa-solid fa-shapes"></i> TOTAL SHAPES: <strong id="hud-shapes-count">0</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Shapes list -->
+      <section class="workspace-panel sidebar-right" aria-label="Shape List">
+        <div class="panel-header">
+          <i class="fa-solid fa-layer-group"></i>
+          <h2>SHAPES LAYER LIST</h2>
+        </div>
+        
+        <div class="panel-content">
+          <!-- Active shapes list -->
+          <div id="shape-list-container" class="shape-list">
+            <!-- Empty state template -->
+            <div class="empty-state" id="shape-list-empty">
+              <i class="fa-solid fa-pen-ruler"></i>
+              <p>No shapes added yet.</p>
+              <span>Click and drag on the canvas or use the Control Panel to add elements.</span>
+            </div>
+            <!-- Shapes list will be injected here by script.js -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Action Controls Footer -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <button class="btn btn-danger" id="btn-clear-canvas" title="Reset and empty the canvas">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Clear Canvas</span>
+        </button>
+      </div>
+
+      <div class="footer-center">
+        <button class="btn btn-accent" id="btn-copy-ascii" title="Copy output drawing to clipboard">
+          <i class="fa-solid fa-clipboard"></i>
+          <span>Copy ASCII Art</span>
+        </button>
+        <button class="btn btn-secondary" id="btn-download-txt" title="Download canvas as .txt file">
+          <i class="fa-solid fa-download"></i>
+          <span>Export .txt</span>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <button class="btn btn-secondary" id="btn-export-json" title="Download shape definitions as JSON">
+          <i class="fa-solid fa-file-code"></i>
+          <span>Export JSON</span>
+        </button>
+        <button class="btn btn-secondary" id="btn-import-json-trigger" title="Load shape definitions from JSON">
+          <i class="fa-solid fa-file-import"></i>
+          <span>Import JSON</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sleek dialog modal for JSON Importing -->
+  <div class="modal-overlay" id="import-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-import"></i> IMPORT SHAPE DATA (JSON)</h3>
+        <button class="modal-close-btn" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Paste the exported shape JSON array here to load shapes onto the canvas:</p>
+        <textarea id="textarea-import-json" placeholder='[{"id":1,"type":"line","x0":5,"y0":5,"x1":40,"y1":20,"char":"*"}]' spellcheck="false"></textarea>
+        <span class="error-msg" id="import-error-msg"></span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-close-modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="btn-submit-import">
+          <i class="fa-solid fa-check"></i> Load Shapes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast system for notifications -->
+  <div id="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
