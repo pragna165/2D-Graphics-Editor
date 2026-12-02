@@ -56,6 +56,13 @@ test_editor.exe
 ```
 
 ---
+## Technologies Used
+- C Programming Language
+- HTML
+- CSS
+- JavaScript
+- GCC Compiler
+- Windows Batch Script
 
 ## Setting up GitHub Repository (Assignment Requirement)
 
@@ -77,7 +84,8 @@ To submit this assignment to Moodle, you must create a GitHub repository. Follow
    ```
    *(Replace `<YOUR_GITHUB_USERNAME>` and `<YOUR_REPO_NAME>` with your actual details).*
 
-3. **Daily Pushes**:
+
+4. **Daily Pushes**:
    Remember to make changes and push daily:
    ```cmd
    git add .
@@ -85,5 +93,5 @@ To submit this assignment to Moodle, you must create a GitHub repository. Follow
    git push
    ```
 
-4. **Submission**:
+5. **Submission**:
    Copy the URL of your GitHub repository (e.g. `https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>`) and paste it in the online text submission box on Moodle.
